@@ -1,0 +1,14 @@
+# Node
+recai-front/node_modules
+recai-front/.next
+recai-front/.env.local
+
+# Python
+recai-back/.venv
+recai-back/__pycache__
+recai-back/*.py[cod]
+
+# Docker
+*.log
+*.pid
+.env

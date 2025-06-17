@@ -1,0 +1,25 @@
+version: "3.9"
+services:
+  front:
+    build: ../recai-front
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../recai-front:/app
+    networks:
+      - recai-net
+
+  back:
+    build: ../recai-back
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../recai-back:/app
+      - ../recai-back/data:/app/data
+      - ../recai-back/logs:/app/logs
+    networks:
+      - recai-net
+
+networks:
+  recai-net:
+    driver: bridge
