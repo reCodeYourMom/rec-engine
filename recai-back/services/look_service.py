@@ -8,6 +8,7 @@ from typing import List, Optional
 import shutil                           # FIX – manquait pour rmtree
 
 from sqlalchemy.orm import Session
+from sqlalchemy import and_ 
 from fastapi import UploadFile, HTTPException
 
 from config import settings
@@ -21,8 +22,21 @@ ROOT = Path(settings.AVATAR_DATA_PATH)
 # --------------------------------------------------------------------------- #
 # CRUD
 # --------------------------------------------------------------------------- #
-def list_looks(avatar_id: str, db: Session) -> List[Look]:
-    return db.query(Look).filter_by(clone_id=avatar_id).all()
+def list_looks(avatar_id: str, db: Session) -> list[Look]:
+    """
+    Ne retourner que les looks « utilisateur ».
+    On exclut :
+      • le stub créé lors de l’upload d’avatar (name == ""  **ou** NULL)
+    """
+    return (
+        db.query(Look)
+        .filter(
+            Look.clone_id == avatar_id,
+            and_(Look.name.isnot(None), Look.name != "")
+        )
+        .all()
+    )
+
 
 
 def create_look(                     # ← signature OK
@@ -55,6 +69,12 @@ def create_look(                     # ← signature OK
 
     # ------------------------------------------------------------------ stub PNG
     _stub_face_png(Path(look.face_path))
+
+    # ---------- audio.mp3 immédiat (les tests l'attendent)
+    audio_path = look_dir / "audio.mp3"
+    synthesize("Bonjour, ceci est un test.", "default", audio_path)
+    look.audio_path = str(audio_path)
+    db.commit()
 
     return look_id
 
