@@ -8,7 +8,7 @@ Fournit :
 from __future__ import annotations
 
 import uuid
-from typing import Tuple, Dict
+from typing import Tuple, Dict, Union
 from pathlib import Path, PurePath
 
 
@@ -46,6 +46,10 @@ def get_job_status(job_id: str) -> Tuple[str, float]:
 
 
 
-def submit_avatar_clone(avatar_id: str, avatar_dir: PurePath) -> None:
-    """Crée un petit fichier MP3 factice (0x00) pour les tests."""
-    (Path(avatar_dir) / "voice-clone.mp3").write_bytes(b"\x00")
+def synthesize(text: str, voice_id: str, dst: Union[str, Path]) -> None:
+    """Écrit un faux MP3 (0x00).  Remplacera plus tard l’appel Coqui-TTS."""
+    Path(dst).write_bytes(b"\x00")
+
+def submit_avatar_clone(avatar_id: str, avatar_dir: Path) -> None:
+    """Crée voice-clone.mp3 factice pour l’avatar d’origine."""
+    synthesize("dummy", "default", Path(avatar_dir) / "voice-clone.mp3")

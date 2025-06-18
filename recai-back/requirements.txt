@@ -6,4 +6,9 @@ psycopg2-binary
 python-dotenv
 python-multipart
 pytest-cov>=4.1.0
-ruff>=0.4   
+ruff>=0.4
+alembic   
+bangla==0.0.2
+TTS==0.22.0
+bangla==0.0.2
+TTS==0.22.0
