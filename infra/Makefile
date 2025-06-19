@@ -1,22 +1,25 @@
-# infra/Makefile
+.PHONY: infra-up infra-down infra-logs db-up db-migrate clean-avatars infra-up-arm infra-down-arm
 
-# Pour macOS / Docker Desktop v2 : on utilise le plugin compose
-COMPOSE := $(shell command -v docker-compose > /dev/null && echo docker-compose || echo docker\ compose)
-
-.PHONY: infra-up infra-down infra-logs infra-up-arm infra-down-arm
-
+# Orchestration complète
 infra-up:
-	$(COMPOSE) up --build -d
+	docker compose up --build -d
 
 infra-down:
-	$(COMPOSE) down
+	docker compose down
 
 infra-logs:
-	$(COMPOSE) logs -f
+	docker compose logs -f
 
-# Pour ARM64 (RPi)
+# Base de données
+db-up:
+	docker compose up -d postgres
+
+db-migrate:
+	docker compose run --rm migrations
+
+# ARM64 (RPi)
 infra-up-arm:
-	$(COMPOSE) -f docker-compose.arm64.yml up --build -d
+	docker compose -f docker-compose.arm64.yml up --build -d
 
 infra-down-arm:
-	$(COMPOSE) -f docker-compose.arm64.yml down
+	docker compose -f docker-compose.arm64.yml down

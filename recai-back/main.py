@@ -6,6 +6,7 @@ from routers.jobs import router as jobs_router
 from config import settings
 from database.session import init_db
 from routers.avatars import router as avatars_router
+from routers.looks import router as looks_router
 
 
 app = FastAPI(
@@ -25,5 +26,6 @@ app.add_middleware(
 )
 
 app.include_router(voices_router, prefix="", tags=["voices"])
-app.include_router(jobs_router,   prefix="", tags=["jobs"])
+app.include_router(jobs_router,   prefix="")
 app.include_router(avatars_router, prefix="", tags=["avatars"])
+app.include_router(looks_router, prefix="", tags=["looks"])
