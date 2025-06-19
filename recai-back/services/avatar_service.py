@@ -70,10 +70,11 @@ def create_avatar(
         look = Look(
             id=str(uuid.uuid4()),
             clone_id=avatar_id,
+            name="",
+            decor_context="",
             video_source_path=str(video_path),
             face_path=str(avatar_dir / "face.png"),
-            decor_context=None,
-        )
+       )
         db.add(look)
 
         voice = Voice(
