@@ -22,3 +22,6 @@ def health(db: Session = Depends(get_session)):
     return result
 
 app.include_router(avatars_router)  # ← indispensable
+
+from app.api.clones import router as clones_router
+app.include_router(clones_router)

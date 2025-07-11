@@ -1,3 +1,5 @@
+version: "3.8"
+
 services:
   postgres:
     image: postgres:15-alpine
@@ -10,6 +12,8 @@ services:
       - ./migrations:/docker-entrypoint-initdb.d
     ports:
       - "5432:5432"
+    networks:
+      - recai-net
 
   recai-api:
     build: .
@@ -20,8 +24,10 @@ services:
       - "8000:8000"
     volumes:
       - ./data:/app/data
+    networks:
+      - recai-net
 
-  back:
+  recai-back:
     build:
       context: .
       dockerfile: Dockerfile.arm64
@@ -32,14 +38,9 @@ services:
       - ./logs:/app/logs
     networks:
       - recai-net
+
 volumes:
   postgres_data:
-
-  recai-back:
-    volumes:
-      - avatars-data:/code/avatars
-  volumes:
-    avatars-data:
 
 networks:
   recai-net:

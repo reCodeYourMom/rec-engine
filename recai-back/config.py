@@ -13,6 +13,7 @@ class Settings(BaseSettings):
 
     # 👉 les tests s’attendent à trouver les fichiers dans « ./avatars »
     AVATAR_DATA_PATH: str = "./avatars"
+    CLONE_DATA_PATH: str = "./clones"
 
     # Permet de fournir CORS_ORIGINS dans .env sous forme "a,b,c"
     @field_validator("CORS_ORIGINS", mode="before")
