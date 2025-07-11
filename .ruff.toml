@@ -1,24 +1,25 @@
 [tool.ruff]
-# active toutes les règles de base
+# On sélectionne toutes les règles d’erreurs et fautes
 select = ["E", "F"]
-# mais on désactive celles-ci globalement
+# On désactive juste quelques règles globales si souhaité
 ignore = ["E501", "W503"]
 
-# on applique des ignorer spécifiques par dossier/fichier
-per-file-ignores = [
-  # Alembic génère souvent des imports qui semblent inutilisés
-  "alembic/env.py": ["F401", "F811"],
-  # Base de données et __init__.py de models
-  "app/core/database.py": ["F401"],
-  "database/models/__init__.py": ["F401"],
-  # main.py charge des routers en bas de fichier
-  "app/main.py": ["E402"],
-  # nos services stubs peuvent avoir des imports redondants ou multi-import
-  "services/clone_service.py": ["E401", "E702", "F811"],
-  # look_service et tts_service appartiennent à un autre scope
-  "services/look_service.py": ["F401", "F821"],
-  "services/tts_service.py": ["F821"],
-  # dans les tests, on importe Base en module level après un commentaire
-  "tests/conftest.py": ["E402"],
-  "tests/*.py": ["F841"],
-]
+# Ignorer certaines erreurs spécifiques à des fichiers générés ou à la structure du projet
+per-file-ignores = {
+  # Alembic génère parfois des imports qui semblent inutilisés
+  "alembic/env.py"              = ["F401", "F811"],
+  # Import os inutile dans database
+  "app/core/database.py"        = ["F401"],
+  # __init__.py de models
+  "database/models/__init__.py" = ["F401"],
+  # main.py charge des routers après avoir instancié FastAPI
+  "app/main.py"                 = ["E402"],
+  # Services stubs et multi-imports
+  "services/clone_service.py"   = ["E401", "E702", "F811"],
+  "services/look_service.py"    = ["F401", "F821"],
+  "services/tts_service.py"     = ["F821"],
+  # Tests qui importent en module-level après commentaire
+  "tests/conftest.py"           = ["E402"],
+  # Dans tous les tests, variables assignées mais non utilisées
+  "tests/*.py"                  = ["F841"],
+}
