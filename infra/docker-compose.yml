@@ -1,52 +1,95 @@
-# recai/infra/docker-compose.yml
+# rec-engine/infra/docker-compose.yml
+version: '3.8'
+
 services:
+  # Base de données PostgreSQL
   postgres:
-    image: postgres:15
+    image: postgres:15-alpine
     restart: always
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:-rec_engine_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-rec_engine}
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     networks:
-      - recai-net
+      - rec-engine-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  recai-back:
-    build: ../recai-back
+  # API principale REC ENGINE
+  rec-engine-back:
+    build:
+      context: ../rec-engine-back
+      dockerfile: Dockerfile
+    restart: always
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     environment:
-      DATABASE_URL: ${DATABASE_URL}
-      AVATAR_DATA_DIR: ${AVATAR_DATA_DIR}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://rec_engine_user:changeme@postgres:5432/rec_engine}
+      AVATAR_DATA_PATH: /app/data/avatars
+      CLONE_DATA_PATH: /app/data/clones
+      TTS_FAKE: ${TTS_FAKE:-1}
+      TTS_MODEL: ${TTS_MODEL:-tts_models/fr/mai/tacotron2-DDC}
+      MODEL_ROOT: /app/models/lora
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
     volumes:
-      - ../recai-back/data/avatars:/app/data/avatars
-      - ../recai-back/logs:/app/logs
+      - ../rec-engine-back/data:/app/data
+      - ../rec-engine-back/models:/app/models
+      - ../rec-engine-back/logs:/app/logs
+      - ../rec-engine-back/temp:/app/temp
     ports:
       - "8000:8000"
+    networks:
+      - rec-engine-net
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-    networks:
-      - recai-net
+      start_period: 40s
 
-  migrations:
-    build: ../recai-back
-    depends_on:
-      - postgres
+  # Microservice LoRA (optionnel, pour scalabilité)
+  lora-service:
+    build:
+      context: ../rec-engine-back
+      dockerfile: lora_inference/Dockerfile.lora
+    restart: always
     environment:
-      DATABASE_URL: ${DATABASE_URL}
+      MODEL_ROOT: /app/models/lora
+    volumes:
+      - ../rec-engine-back/models:/app/models
+    ports:
+      - "8001:8000"
+    networks:
+      - rec-engine-net
+    profiles:
+      - lora  # Démarrer avec: docker-compose --profile lora up
+
+  # Migrations Alembic
+  migrations:
+    build:
+      context: ../rec-engine-back
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://rec_engine_user:changeme@postgres:5432/rec_engine}
     command: alembic upgrade head
     volumes:
-      - ../recai-back:/app
+      - ../rec-engine-back:/app
     networks:
-      - recai-net
+      - rec-engine-net
 
 volumes:
-  db_data:
-  # data_avatars n'est pas nécessaire car on bind-mount le dossier
+  postgres_data:
+    driver: local
+
 networks:
-  recai-net:
+  rec-engine-net:
     driver: bridge

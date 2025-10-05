@@ -1,0 +1,25 @@
+# Image de base légère
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Empêche pip de mettre du cache hors /app et redirige TMP
+ENV PIP_NO_CACHE_DIR=1 TMPDIR=/app/tmp
+RUN mkdir -p /app/tmp
+
+# 1) Installe torch CPU + sentence-transformers + FastAPI
+COPY lora_inference/requirements-lora.txt .
+RUN pip install --upgrade pip \
+ && pip install -r requirements-lora.txt
+
+# 2) Copie ton micro-service LoRA
+COPY routers/lora.py ./routers/lora.py
+COPY services/lora_service.py ./services/lora_service.py
+COPY schemas/lora.py   ./schemas/lora.py
+COPY lora_inference/app_lora.py ./app_lora.py
+
+ENV MODEL_ROOT=/app/models/lora
+EXPOSE 8000
+
+# 3) Point d'entrée
+CMD ["uvicorn", "app_lora:app", "--host", "0.0.0.0", "--port", "8000"]

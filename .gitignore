@@ -2,11 +2,19 @@
 recai-front/node_modules
 recai-front/.next
 recai-front/.env.local
+rec-engine-front/node_modules
+rec-engine-front/.next
+rec-engine-front/.env.local
 
 # Python
 recai-back/.venv
 recai-back/__pycache__
 recai-back/*.py[cod]
+rec-engine-back/.venv
+rec-engine-back/__pycache__
+rec-engine-back/*.py[cod]
+**/__pycache__
+*.pyc
 
 # Docker
 *.log
