@@ -1,6 +1,6 @@
-# Roadmap MVP REC.AI
+# Roadmap MVP REC ENGINE
 
-Ce document présente la roadmap sur 14 semaines, organisée en 6 sprints, pour la réalisation du MVP de la plateforme REC.AI.
+Ce document présente la roadmap sur 14 semaines, organisée en 6 sprints, pour la réalisation du MVP de la plateforme REC ENGINE.
 
 | Sprint | Période (semaines) | Objectifs clés                                                    | Threads impliqués                  |
 | ------ | ------------------ | ----------------------------------------------------------------- | ---------------------------------- |
@@ -17,7 +17,7 @@ Ce document présente la roadmap sur 14 semaines, organisée en 6 sprints, pour 
 
 **Objectifs :**
 
-* Structurer les dépôts Git (`recai-front`, `recai-back`).
+* Structurer les dépôts Git (`rec-engine-front`, `rec-engine-back`).
 * Mettre en place l’orchestration Docker & CI (GitHub Actions).
 * Livrer le design system (Figma + tokens Tailwind).
 * Initialiser le layout Next.js + composants de base.
@@ -37,7 +37,7 @@ Ce document présente la roadmap sur 14 semaines, organisée en 6 sprints, pour 
 
 **Objectifs :**
 
-1. Page `/avatars/create` : formulaire, upload vidéo HD (≥2 min), nom & description.
+1. Page `/avatars/create` : formulaire, upload vidéo HD (≥2 min), nom & description.
 2. Stockage en Base (PostgreSQL + SQLAlchemy + Alembic) : tables `clone`, `look`, `voice`, `script`, `video_project`.
 3. Stub clonage vocal : création de `voice-clone.mp3` + extraction d’une image (`face.png`).
 4. Endpoints :
@@ -130,5 +130,24 @@ Ce document présente la roadmap sur 14 semaines, organisée en 6 sprints, pour 
 
 * Documentation `README.md`, `docs/*.md`, guide d’installation.
 * Images Docker optimisées pour Mac, Linux, RPi.
-* Suite de tests end-to-end finalisée.
+* Suite de tests end-to-end finalisées.
 * Présentation démo MVP.
+
+---
+
+## Évolutions prévues
+
+**Fonctionnalités à venir :**
+
+* **Multi-projects** : gestion de plusieurs projets vidéo par utilisateur.
+* **Versioning des looks et scripts** : historique des modifications.
+* **Import/Export SCORM** : intégration dans des LMS.
+* **Interface CLI** : commandes en ligne pour automatisation.
+
+**Améliorations techniques :**
+
+* Passage en production de **Coqui-TTS** (optimisation GPU, modèles quantifiés).
+* **Sécurisation des endpoints** : JWT, ACL, HTTPS.
+* **Scalabilité** : migration vers Kubernetes pour orchestrer en cluster.
+* **Monitoring & Alerts** : Prometheus + Grafana pour suivre la santé et la performance.
+* **Tests end-to-end automatisés** : Cypress + GitHub Actions.

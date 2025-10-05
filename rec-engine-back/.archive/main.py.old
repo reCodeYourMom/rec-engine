@@ -1,0 +1,64 @@
+## 1. `main.py`
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from routers.voices import router as voices_router
+from routers.jobs import router as jobs_router
+from config import settings
+from database.session import init_db
+from routers.avatars import router as avatars_router
+from routers.looks import router as looks_router
+from routers.clones import router as clones_router
+from pydantic import BaseModel
+from uuid import UUID
+import torch
+from .model_loader import load_lora_model
+from routers.lora import router as lora_router
+
+
+
+app = FastAPI(
+    title="REC ENGINE TTS API",
+    version="0.1.0"
+)
+
+init_db()
+
+# CORS middleware (allow front-end origin)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(voices_router, prefix="", tags=["voices"])
+app.include_router(jobs_router,   prefix="")
+app.include_router(avatars_router, prefix="", tags=["avatars"])
+app.include_router(looks_router, prefix="", tags=["looks"])
+app.include_router(clones_router, prefix="", tags=["clones"])
+app.include_router(lora_router)
+
+
+class InferRequest(BaseModel):
+    text: str
+    clone_id: UUID
+
+app = FastAPI()
+model_cache = {}
+
+@app.post('/lora/infer')
+def infer(req: InferRequest):
+    version = 'v0.1'  # TODO: decide logic for clone_id->version mapping
+    if version not in model_cache:
+        model, tokenizer = load_lora_model(version)
+        model_cache[version] = (model, tokenizer)
+    model, tokenizer = model_cache[version]
+
+    inputs = tokenizer(req.text, return_tensors='pt').to(model.device)
+    with torch.no_grad():
+        embeddings = model.base_model(**inputs, output_hidden_states=True).hidden_states[-1]
+        # mean pooling
+        vec = embeddings.mean(dim=1).cpu().tolist()[0]
+
+    return {'clone_id': str(req.clone_id), 'embeddings': vec}
