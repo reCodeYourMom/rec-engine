@@ -1,26 +1,28 @@
-![CI](https://github.com/<TON_ORG>/<TON_REPO>/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/reCodeYourMom/rec-engine/actions/workflows/ci.yml/badge.svg)
 
-# REC.AI – Plateforme de clonage vocal et vidéo offline
+# REC.AI – Offline voice and video cloning platform
 
-REC.AI est une plateforme modulaire de génération vocale et vidéo, déployable **100 % en local**, sans dépendance cloud.
+REC.AI is a modular voice and video generation platform that you can deploy **100% locally**, with no cloud dependency.
 
-## Structure du projet
+## Project structure
 
-- `recai-front/` : Application Next.js (UI)
-- `recai-back/` : API FastAPI (TTS, traitement)
-- `infra/` : Docker, orchestration locale
-- `docs/` : Architecture, prompts, specs
+- `recai-front/`: Next.js application (UI)
+- `recai-back/`: FastAPI API (TTS, processing)
+- `infra/`: Docker, local orchestration
+- `docs/`: Architecture, prompts, specs
 
-## Lancement rapide
+## Quick launch
 
 ```bash
 cd infra
 docker-compose up --build
+```
 
-### Démarrage rapide
+### Quick start
 
 ```bash
 git clone … && cd recai-back
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn main:app --reload        # API sur http://127.0.0.1:8000
+uvicorn main:app --reload        # API at http://127.0.0.1:8000
+```

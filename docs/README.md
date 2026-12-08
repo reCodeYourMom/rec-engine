@@ -1,7 +1,7 @@
 # docs
 
-Répertoire de la documentation interne
+Internal documentation directory
 
-- `architecture.md` : diagramme d’architecture offline, flux front↔back↔TTS
-- `roadmap.md`      : objectifs et jalons techniques
-- `prompts.md`      : bibliothèque de prompts pour génération IA
+- `architecture.md` : offline architecture diagram, front↔back↔TTS flow
+- `roadmap.md`      : technical goals and milestones
+- `prompts.md`      : prompt library for AI generation
